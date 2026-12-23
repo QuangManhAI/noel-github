@@ -8,6 +8,8 @@ Một món quà Giáng sinh tương tác 3D, chạy trên trình duyệt máy t�
 2. Cài Pillow nếu chưa có: `python3 -m pip install Pillow`
 3. Chạy `python3 nguon/tao-qua.py` để tạo lại `index.html`.
 
+Quà của Hoài Trân (`/hoaitran`): sửa `nguon/noi-dung-hoaitran.md`, ảnh trong `hoai_tran/`, rồi chạy `python3 nguon/tao-qua.py hoaitran`.
+
 ## Cấu trúc
 
 - `index.html`: món quà hoàn chỉnh, đã gồm ảnh và phông chữ
