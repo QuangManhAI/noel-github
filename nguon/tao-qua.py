@@ -55,6 +55,9 @@ def uri(i, w=1000):
     return "data:image/jpeg;base64," + base64.b64encode(b.getvalue()).decode()
 
 h = (d / "mau.html").read_text("utf-8")
+if qua == "hoaitran":
+    import giao_dien_hoaitran
+    h = giao_dien_hoaitran.ap_dung(h)
 for k, v in {"__TIEU_DE__": html.escape(nd["LOI_CHAO"]), "__NOI_DUNG__": json.dumps(nd, ensure_ascii=False).replace("<", "\\u003c"),
              "__CROP__": uri(cat(anh1)), "__CROP2__": uri(cat(anh2)), "__FONTS__": (d / "phong-chu.css").read_text("utf-8"), "__FULL__": uri(mo(anh3), 1300)}.items():
     h = h.replace(k, v)
