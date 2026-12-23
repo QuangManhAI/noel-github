@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>__TIEU_DE__</title>
+<meta name="claude:search" content="Một món quà Noel tương tác 3D bằng tiếng Việt. Chạm vào hộp quà, hàng chục nghìn đốm sáng tạo thành dải ngân hà, cái tên, ảnh chân dung, cây thông xoay được rồi trái tim giữa pháo hoa. Quả châu mở lời nhắn, ngôi sao mở lá thư. Nền trời sao đêm xanh thẫm, có tuyết rơi.">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#050b1f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+__FONTS__
+:root{color-scheme:dark;--cream:#fff3e6;--red:#b3122f}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overscroll-behavior:none;-webkit-text-size-adjust:100%;text-size-adjust:100%;-webkit-touch-callout:none}
+body{background:#050b1f;color:var(--cream);font:17px/1.6 "Be Vietnam Pro",system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+#scene{position:fixed;inset:0;overflow:hidden;background:#071230;touch-action:none;user-select:none;-webkit-user-select:none}
+canvas{position:absolute;inset:0;width:100%;height:100%}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--cream);outline-offset:3px}
+h1,h2,#say{font-family:"Dancing Script","Snell Roundhand",cursive;font-weight:700;line-height:1.15;margin:0}
+[hidden]{display:none!important}
+#intro{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;text-align:center;padding:20px}
+#intro h1{font-size:clamp(44px,11vw,72px)}
+#intro p{margin:0;text-wrap:balance}
+#intro h1,#intro p{transition:opacity .5s}
+#intro.open h1,#intro.open p{opacity:0}
+#gift{width:min(62vw,270px);padding:0;animation:sway 2.6s ease-in-out infinite;transform-origin:50% 90%}
+#gift svg{display:block;width:100%;overflow:visible}
+#lid{transition:transform .9s cubic-bezier(.2,.8,.3,1),opacity .8s}
+#beam{opacity:0;transition:opacity .4s}
+.open #gift{animation:shake .7s linear}
+.go #lid{transform:translate(60px,-300px) rotate(38deg);opacity:0}
+.go #beam{opacity:1}
+#intro.off{opacity:0;transition:opacity .7s .5s;pointer-events:none}
+@keyframes sway{0%,60%,100%{transform:rotate(0)}70%{transform:rotate(-4deg)}80%{transform:rotate(4deg)}90%{transform:rotate(-2deg)}}
+@keyframes shake{0%,100%{transform:none}15%,45%,75%{transform:rotate(-5deg) scale(1.03)}30%,60%,90%{transform:rotate(5deg) scale(1.06)}}
+#meteor{position:absolute;top:12%;left:78%;width:170px;height:2px;border-radius:2px;background:linear-gradient(90deg,#fff,#bcd4ff00);opacity:0;transform:rotate(-28deg);animation:meteor 9s 3s linear infinite;pointer-events:none}
+@keyframes meteor{0%{opacity:0;transform:rotate(-28deg) translateX(0)}1.5%{opacity:1}9%,100%{opacity:0;transform:rotate(-28deg) translateX(-620px)}}
+#flash{position:absolute;inset:0;background:radial-gradient(circle at 50% 52%,#fffaf0,#ffd9b8 25%,#e9657a80 55%,#0000 80%);opacity:0;pointer-events:none}
+#flash.on{animation:flash 1.3s ease-out}
+@keyframes flash{12%{opacity:1}100%{opacity:0}}
+#say{position:absolute;left:16px;right:16px;bottom:max(6vh,28px);text-align:center;text-wrap:balance;font-size:clamp(27px,6.4vw,44px);opacity:0;transition:opacity .9s;pointer-events:none;text-shadow:0 0 18px #050b1f,0 0 6px #050b1f}
+#say.on{opacity:1}
+#loves{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+#loves span{position:absolute;font-family:"Dancing Script","Snell Roundhand",cursive;font-weight:700;line-height:1.2;white-space:nowrap;opacity:0;animation:love 7s linear forwards}
+@keyframes love{0%{opacity:0;transform:translateY(30px) scale(.5)}14%{opacity:var(--o);transform:translateY(0) scale(1)}70%{opacity:var(--o)}100%{opacity:0;transform:translateY(-8vh) scale(1.08)}}
+#hint{position:absolute;left:16px;right:16px;bottom:max(1.6vh,8px);margin:0;text-align:center;font-size:14px;opacity:0;transition:opacity 1s;pointer-events:none}
+#hint.on{opacity:.85}
+#tree{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity 1s}
+#tree.on{opacity:1}
+#tree.on button{pointer-events:auto}
+#tree button{position:absolute;left:0;top:0;width:56px;height:56px;margin:-28px;padding:0;display:grid;place-items:center;will-change:transform}
+#tree svg{width:40px;height:44px;overflow:visible}
+#tree #star{width:84px;height:84px;margin:-42px}
+#star svg{width:58px;height:58px}
+#star.ready svg{animation:pulse 1.3s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.4) rotate(10deg)}}
+dialog{color:#451224;background:var(--cream);border:0;border-radius:14px;padding:26px 24px;width:min(92vw,460px);max-height:88vh;max-height:88dvh;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;overflow:auto;box-shadow:0 18px 60px #000a}
+dialog[open]{animation:pop .5s cubic-bezier(.2,1.3,.4,1)}
+@keyframes pop{from{opacity:0;transform:translateY(40px) scale(.85)}}
+dialog::backdrop{background:#050b1fa0}
+dialog h2{font-size:34px;color:var(--red);margin-bottom:8px}
+dialog p{margin:0 0 14px;white-space:pre-line}
+dialog button{background:var(--red);color:#fff;border-radius:99px;min-height:46px;padding:8px 26px;font-weight:600}
+#letter{width:min(94vw,820px);padding:0}
+#letter .in{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr)}
+#letter img{display:block;width:100%;height:100%;object-fit:cover;object-position:60% 55%}
+#letter .txt{padding:30px 28px}
+#letter .sign{font:700 28px/1.2 "Dancing Script","Snell Roundhand",cursive;color:var(--red)}
+@media(max-width:640px){#letter .in{grid-template-columns:minmax(0,1fr)}#letter img{height:auto;aspect-ratio:4/5}#letter .txt{padding:22px 20px}}
+#bar{position:absolute;top:max(12px,env(safe-area-inset-top));right:14px;display:flex;gap:8px}
+#bar button{min-height:44px;padding:6px 16px;border-radius:99px;background:#16295ac0;font-size:14px}
+@media(prefers-reduced-motion:reduce){#gift,#star.ready svg,dialog[open],.open #gift,#flash.on,#meteor{animation:none}}
+#letter.wide{width:min(94vw,640px)}#letter.wide .in{grid-template-columns:minmax(0,1fr)}
+#letter.wide img{height:auto;aspect-ratio:16/9;object-position:50% 100%}
+@media(max-width:640px){#letter.wide img{aspect-ratio:3/2}}
+/* ---------- Điện thoại ---------- */
+#say{bottom:max(6vh,28px,calc(env(safe-area-inset-bottom) + 24px))}
+#hint{bottom:max(1.6vh,8px,env(safe-area-inset-bottom))}
+#gift{width:min(62vw,270px,40vh)}
+#bar{right:max(14px,env(safe-area-inset-right))}
+@media(max-width:400px){#bar{gap:6px;right:10px}#bar button{padding:6px 11px;font-size:13px}}
+@media(max-height:480px){   /* điện thoại xoay ngang */
+#intro{gap:8px;padding:8px}#intro h1{font-size:40px}#intro p{font-size:15px}
+#say{font-size:24px;bottom:max(24px,env(safe-area-inset-bottom))}#hint{bottom:4px;font-size:13px}
+#letter.wide{width:min(92vw,780px)}#letter.wide .in{grid-template-columns:minmax(0,9fr) minmax(0,7fr)}
+#letter.wide img{position:sticky;top:0;aspect-ratio:auto;height:88vh;height:88dvh;object-fit:cover}
+#letter .txt{padding:18px 20px}dialog{padding:18px 20px}}
+</style>
+</head>
+<body>
+<main id="scene">
+  <canvas id="sky" aria-hidden="true"></canvas><div id="meteor"></div>
+  <div id="loves" aria-hidden="true"></div>
+  <canvas id="c" aria-hidden="true"></canvas>
+  <div id="tree" inert></div>
+  <p id="say" role="status"></p>
+  <p id="hint">Chạm vào màn hình để mở lại từ đầu</p>
+  <section id="intro">
+    <h1 id="hi"></h1>
+    <button id="gift" aria-label="Mở hộp quà">
+      <svg viewBox="0 0 240 230" aria-hidden="true">
+        <defs><linearGradient id="bm" x1="0" y1="1" x2="0" y2="0"><stop stop-color="#fff3d6"/><stop offset="1" stop-color="#ffd9a0" stop-opacity="0"/></linearGradient></defs>
+        <path id="beam" d="M36 100L-50-190H290L204 100Z" fill="url(#bm)"/>
+        <path d="M34 98h172v106q0 10-10 10H44q-10 0-10-10z" fill="#c21c3a"/>
+        <path d="M156 98h50v106q0 10-10 10h-40z" fill="#930d28"/>
+        <path d="M34 98h172v13H34z" fill="#780920"/>
+        <path d="M101 98h38v116h-38z" fill="#fbe3df"/><path d="M127 98h12v116h-12z" fill="#e9a3a8"/>
+        <g id="lid"><rect x="22" y="66" width="196" height="36" rx="7" fill="#d92b49"/>
+        <path d="M160 66h51q7 0 7 7v22q0 7-7 7h-51z" fill="#a9142f"/>
+        <path d="M101 66h38v36h-38z" fill="#fff3e6"/><path d="M127 66h12v36h-12z" fill="#efb6b8"/>
+        <path d="M118 64C88 70 46 58 50 32 54 8 96 18 118 60z" fill="#fff3e6"/><path d="M112 58C92 56 66 48 68 37c3-11 28-3 44 21z" fill="#dc949c"/>
+        <path d="M122 64c30 6 72-6 68-32-4-24-46-14-68 28z" fill="#f7d3d0"/><path d="M128 58c20-2 46-10 44-21-3-11-28-3-44 21z" fill="#c97984"/>
+        <rect x="106" y="46" width="28" height="24" rx="9" fill="#fff3e6"/></g>
+      </svg>
+    </button>
+    <p>Bật loa lên, rồi chạm vào hộp quà nhé</p>
+  </section>
+  <div id="flash"></div>
+  <nav id="bar"><button id="back" hidden>Về cây thông</button><button id="again" hidden>Xem lại</button><button id="sound" hidden>Tắt nhạc</button></nav>
+</main>
+<dialog id="note" aria-labelledby="nt"><h2 id="nt"></h2><p id="nx"></p><button id="nc">Đóng lại</button></dialog>
+<dialog id="letter" aria-labelledby="lt"><div class="in"><img id="lp" alt="Ảnh trong thiệp"><div class="txt"><h2 id="lt"></h2><p id="lx"></p><p class="sign" id="ls"></p><button id="lc">Ôm một cái</button></div></div></dialog>
+
+<script>
+/* Chữ nằm trong noi-dung.md, tao-qua.py sẽ lắp vào đây */
+const {TEN,LOI_CHAO,LOI_NHAN,THU_TIEU_DE,THU,KY_TEN,CAU_DAN,LOI_YEU} = __NOI_DUNG__;
+const ANH_CAT = "__CROP__", ANH_CUOI = "__CROP2__", ANH_DU = "__FULL__";
+{
+const $=id=>document.getElementById(id),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const R=Math.random,PI=Math.PI,TAU=PI*2,wait=ms=>new Promise(r=>setTimeout(r,ms)),pick=a=>a[R()*a.length|0],mix=(a,b,t)=>a+(b-a)*t;
+const N=46000,PC=180,PR=225,cv=$('c');
+$('hi').textContent=LOI_CHAO;$('lp').onload=e=>$('letter').classList.toggle('wide',e.target.naturalWidth>e.target.naturalHeight);$('lp').src=ANH_DU;$('lt').textContent=THU_TIEU_DE;$('lx').textContent=THU;$('ls').textContent=KY_TEN;
+const pics=[ANH_CAT,ANH_CUOI].map(s=>{const i=new Image();i.src=s;return i});let cur=0;   // 0: ảnh đầu, 1: ảnh cuối
+const ready=()=>Promise.all([document.fonts.load('700 100px "Dancing Script"',TEN+LOI_YEU),...pics.map(p=>p.decode())]).catch(()=>{});
+
+/* ---------- WebGL ---------- */
+const gl=cv.getContext('webgl',{alpha:true,antialias:false,premultipliedAlpha:true});
+const CAM=`uniform float yaw,pit,dist,fy,asp,lift;
+vec4 cam(vec3 p){float c=cos(yaw),s=sin(yaw);p=vec3(p.x*c+p.z*s,p.y,-p.x*s+p.z*c);c=cos(pit);s=sin(pit);p=vec3(p.x,p.y*c-p.z*s,p.y*s+p.z*c);float w=max(dist-p.z,.05);return vec4(p.x*fy/asp,p.y*fy+lift*w,0.,w);}`;
+const VS=`precision highp float;attribute vec3 a,b,ca,cb;attribute vec4 q;
+uniform float m,t,oa,ob,px,beat,lv,sh;uniform vec3 ptr;${CAM}varying vec3 C;varying float O,K;
+void main(){float e=clamp(m*1.6-q.z*.6,0.,1.);e=e*e*(3.-2.*e);float k=sin(e*3.14159);
+vec3 p=mix(a,b,e);float an=k*(1.3+q.w*1.6);p.xz=mat2(cos(an),-sin(an),sin(an),cos(an))*p.xz;
+p*=1.+k*(q.w*.9-.15);p.y+=k*(q.z-.5)*.7;
+p+=.006*vec3(sin(t*1.3+q.z*40.),cos(t*1.1+q.w*40.),sin(t+q.w*60.));p*=beat;
+O=mix(oa,ob,e);vec4 P=cam(p);vec2 d=P.xy/P.w-ptr.xy;d.x*=asp;float f=exp(-dot(d,d)*28.)*ptr.z*.13;d=normalize(d+1e-4)*f;d.x/=asp;P.xy+=d*P.w;
+gl_Position=P;float zz=-p.x*sin(yaw)+p.z*cos(yaw);K=sh*.13*(1.-smoothstep(.45,.56,max(cb.r,cb.g)))*step(-1.2,p.y)*step(p.y,1.25)*step(length(p.xz),1.15);float sd=mix(1.,mix(.13,1.,smoothstep(-.12,.22,zz+max(0.,-1.2-p.y)*20.)),sh);float tw=1.+(1.-O)*(.45*sin(t*3.+q.z*90.)+lv*.5);
+C=mix(ca,cb,e)*mix(tw,1.,O)*(1.+k*.5)*sd;
+gl_PointSize=clamp(mix(q.x,q.y,e)*px/P.w*mix(2.6,1.,O),1.,90.);}`;
+const FS=`precision mediump float;varying vec3 C;varying float O,K;
+void main(){float d=length(gl_PointCoord-.5)*2.;if(d>1.)discard;float g=exp(-d*d*9.)+.16*(1.-d)*(1.-d);float a=smoothstep(1.,.75,d);if(O>1.5){a=1.-smoothstep(.25,1.,d);gl_FragColor=vec4(C*a*.9,a*.9);return;}gl_FragColor=vec4(C*mix(g,a,O)*(1.+K*5.),a*max(O,K));}`;
+// tuyết và pháo hoa
+const VF=`precision highp float;attribute vec4 d;uniform float t,px,fw;${CAM}varying vec3 C;varying float O,K;
+float h(float n){return fract(sin(n*91.7)*4375.5);}
+void main(){O=0.;K=0.;vec3 p;float s;
+if(d.w<.5){p=vec3((d.x-.5)*13.+sin(t*.6+d.z*30.)*.22+sin(t*.17+d.y*9.)*.3,3.6-mod(d.y*7.2+t*(.22+.3*fract(d.x*53.)),7.2),dist-1.4-d.z*6.);O=2.;C=vec3(.95,.97,1.)*(.6+.4*fract(d.x*71.));s=.017+.022*fract(d.x*37.);}
+else{float T=t*.42+d.w*.143,n=floor(T),u=fract(T),i=n*7.+d.w;vec3 o=vec3((h(i)-.5)*3.4,.35+h(i+3.)*1.35,-1.1-h(i+5.));float r=1.-pow(1.-u,3.5);
+p=o+d.xyz*r*(.65+h(i+2.)*.4);p.y-=u*u*.45;float c=h(i+8.);vec3 k=c<.33?vec3(1.,.35,.42):c<.66?vec3(1.,.78,.42):vec3(1.,.72,.8);C=k*pow(1.-u,1.4)*(1.+.6*sin(t*22.+d.x*50.)*u)*1.6*fw*smoothstep(.02,.16,u);s=.035*(1.-u*.5)*step(.01,fw);}
+gl_Position=cam(p);gl_PointSize=clamp(s*px/gl_Position.w*1.6,0.,60.);}`;
+const VQ=`precision highp float;attribute vec2 v;${CAM}varying vec2 U;void main(){U=vec2(v.x*.5+.5,.5-v.y*.5);gl_Position=cam(vec3(v.x,v.y*1.25,.06));}`;
+const FQ=`precision mediump float;varying vec2 U;uniform sampler2D s;uniform float al;void main(){vec2 e=smoothstep(0.,.035,U)*smoothstep(0.,.035,1.-U);float a=al*e.x*e.y;gl_FragColor=vec4(texture2D(s,U).rgb*a,a);}`;
+let P1,P2,P3,bA,bB,bq,bf,bv,tex,W,H,D;
+let A=new Float32Array(N*6),B=new Float32Array(N*6),q=new Float32Array(N*4);
+for(let i=0;i<N;i++){q[i*4]=q[i*4+1]=.004;q[i*4+2]=R();q[i*4+3]=R()}
+const SN=900,FN=7*420,F=new Float32Array((SN+FN)*4);
+for(let i=0;i<SN+FN;i++){if(i<SN)F.set([R(),R(),R(),0],i*4);else{const z=R()*2-1,a=R()*TAU,r=Math.sqrt(1-z*z),s=.88+R()*.12;F.set([r*Math.cos(a)*s,r*Math.sin(a)*s,z*s,1+(i-SN)%7],i*4)}}
+function prog(v,f){const p=gl.createProgram();for(const[t,s]of[[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]]){const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(o));gl.attachShader(p,o)}
+  gl.linkProgram(p);const u={},n=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);for(let i=0;i<n;i++){const k=gl.getActiveUniform(p,i).name;u[k]=gl.getUniformLocation(p,k)}return{p,u,at:k=>gl.getAttribLocation(p,k)}}
+const buf=d=>{const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,d,gl.DYNAMIC_DRAW);return b};
+function init(){P1=prog(VS,FS);P2=prog(VF,FS);P3=prog(VQ,FQ);bA=buf(A);bB=buf(B);bq=buf(q);bf=buf(F);bv=buf(new Float32Array([-1,-1,1,-1,-1,1,1,1]));tex=[];gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA)}
+function texture(){const pic=pics[cur];if(tex[cur]||!pic.naturalWidth)return;gl.bindTexture(gl.TEXTURE_2D,tex[cur]=gl.createTexture());gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,pic);for(const[k,v]of[[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR]])gl.texParameteri(gl.TEXTURE_2D,k,v)}
+function attr(p,b,l){gl.bindBuffer(gl.ARRAY_BUFFER,b);for(const[k,n,s,o]of l){const i=p.at(k);if(i<0)continue;gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,n,gl.FLOAT,false,s*4,o*4)}}
+
+/* ---------- Các hình 3D: put(i, x,y,z, màu, độ sáng, cỡ) ---------- */
+const hex=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16)/255);
+const CREAM=hex('#fff0d8'),GOLD=hex('#ffc566'),ROSE=hex('#ff8d9f'),RED=hex('#ff2946'),WHITE=[1,1,1],ICE=hex('#8fb8ff'),GREENS=['#1c8a36','#2fa83c','#12692c','#6cc24e'].map(hex);
+let S;const put=(i,x,y,z,c,l,s)=>{const j=i*6;B[j]=x;B[j+1]=y;B[j+2]=z;B[j+3]=c[0]*l;B[j+4]=c[1]*l;B[j+5]=c[2]*l;q[i*4+1]=s};
+const dust=(i,r=2.4)=>{const a=R()*TAU,d=.9+R()*r;put(i,Math.cos(a)*d,(R()-.5)*3.6,Math.sin(a)*d-.5,pick([ROSE,CREAM,GOLD]),.35,.009+R()*.012)};
+const wide=t=>{const k=Math.min(4,t*5|0),f=t*5-k;return .05+k*.135+f*(.2+k*.035)};
+const TOP=1.3,TH=2.45,treeAt=(t,a,r=1)=>[Math.cos(a)*wide(t)*r,TOP-t*TH,Math.sin(a)*wide(t)*r];
+function textPts(words,w){
+  const o=document.createElement('canvas'),x=o.getContext('2d',{willReadFrequently:true}),f='700 200px "Dancing Script","Snell Roundhand",cursive';x.font=f;
+  const cw=Math.ceil(Math.max(...words.map(k=>x.measureText(k).width))+80),ch=words.length*230+90;o.width=cw;o.height=ch;x.font=f;x.textAlign='center';x.textBaseline='middle';
+  words.forEach((k,i)=>x.fillText(k,cw/2,45+(i+.5)*230));const d=x.getImageData(0,0,cw,ch).data,l=[],s=w/cw;
+  for(let i=0;i<cw*ch;i++)if(d[i*4+3]>130)l.push(i);
+  return{h:ch*s,at(){const i=pick(l);return[(i%cw+R()-cw/2)*s,(ch/2-(i/cw|0)-R())*s]}};
+}
+const shapes={
+  galaxy(){S={w:3.5,h:3,op:0,pit:.95,spin:.55};
+    for(let i=0;i<N;i++){const r=Math.pow(R(),1.7)*2.1+.02,a=(i%4)/4*TAU+r*2.7+(R()-.5)*(.9/(r+.55)),z=(R()-.5)*.35*Math.exp(-r*1.6);
+      put(i,Math.cos(a)*r,z+(R()-.5)*.05,Math.sin(a)*r,r<.4?CREAM:R()<.2?GOLD:R()<.45?ROSE:R()<.6?ICE:WHITE,r<.4?.35:.55,.007+R()*R()*.02)}},
+  name(txt=TEN){const two=W/H<.85,ws=txt.split(' '),T=textPts(two&&ws.length>1?[ws[0],ws.slice(1).join(' ')]:[txt],two?2.2:3.5);S={w:two?2.45:3.9,h:T.h+.9,op:0,pit:0,sway:.3};
+    for(let i=0;i<N;i++){if(i%8==0){dust(i);continue}const[x,y]=T.at(),z=(R()-.5)*.14;put(i,x,y,z,R()<.55?ROSE:R()<.6?CREAM:GOLD,two?.2:.25,.007+R()*R()*.011)}},
+  love(){shapes.name(LOI_YEU);S.fw=1},
+  photo(){S={w:2.25,h:3.15,op:1,pit:0,sway:.2};
+    const o=document.createElement('canvas'),x=o.getContext('2d',{willReadFrequently:true});o.width=PC;o.height=PR;x.drawImage(pics[cur],0,0,PC,PR);const d=x.getImageData(0,0,PC,PR).data;
+    for(let i=0;i<N;i++){const k=(i*7919)%N;if(k>=PC*PR){dust(i);for(let c=3;c<6;c++)B[i*6+c]*=2.8;q[i*4+1]*=.6;continue}
+      const j=k*4,c=[d[j]/255,d[j+1]/255,d[j+2]/255],l=c[0]*.3+c[1]*.59+c[2]*.11;put(i,((k%PC+.5)/PC-.5)*2,(.5-((k/PC|0)+.5)/PR)*2.5,(l-.5)*.16,c,1,.0165)}},
+  tree(){S={w:2.35,h:3.35,op:0,pit:.16,spin:.2};
+    const balls=[...Array(46)].map(()=>{const t=.16+R()*.82;return{p:treeAt(t,R()*TAU,1.02),c:pick([RED,RED,ROSE,GOLD])}});
+    for(let i=0;i<N;i++){const k=(i*7919)%N/N;
+      if(k<.5){let t;do t=R();while(R()*.85>wide(t));const a=R()*TAU,f=t*5%1,r=(.45+.55*Math.sqrt(R()))*(.84+.16*Math.cos(a*(7+(t*5|0)*2))),[x,y,z]=treeAt(t,a,r);
+        const snow=f>.86&&R()<.5;put(i,x,y-r*r*.07*f,z,snow?WHITE:pick(GREENS),snow?.45:.25+r*.42,.009+R()*.009)}
+      else if(k<.66){const u=R(),t=.03+u*.95,s=k<.6?0:PI,a=t*TAU*5.2+s,[x,y,z]=treeAt(t,a,1);const r=.07+t*.92,j=(R()-.5)*.03;put(i,Math.cos(a)*(r*.88+j),y+j,Math.sin(a)*(r*.88+j),s?ROSE:GOLD,.6,.006+(R()<.12?.028:R()*.01))}
+      else if(k<.75){const b=balls[i%46],z=R()*2-1,a=R()*TAU,r=Math.sqrt(1-z*z)*.042;put(i,b.p[0]+Math.cos(a)*r,b.p[1]+z*.042,b.p[2]+Math.sin(a)*r,b.c,.5,.009)}
+      else if(k<.765){const a=R()*TAU,r=.075;put(i,Math.cos(a)*r,TOP-TH-.02-R()*.15,Math.sin(a)*r,hex('#8a4a2a'),.16,.012)}
+      else if(k<.78){const a=R()*TAU,r=Math.pow(R(),2)*.32,v=R()*PI;put(i,Math.cos(a)*r*Math.sin(v),TOP+.1+Math.cos(v)*r,Math.sin(a)*r*Math.sin(v),GOLD,.5,.012)}
+      else{const r=.15+Math.pow(R(),.75)*2.2,a=(i%5)/5*TAU+r*2.4+(R()-.5)*.8;put(i,Math.cos(a)*r,TOP-TH-.17+Math.sin(r*5+a*2)*.025+R()*.03,Math.sin(a)*r,R()<.6?WHITE:ICE,.38*(1-r/2.7),.008+R()*R()*.016)}
+    }},
+  heart(){const T=textPts([TEN],1.55);S={w:2.75,h:3.3,op:0,pit:0,sway:.35,beat:1,fw:1};
+    for(let i=0;i<N;i++){if(i%9==0){dust(i,1.8);continue}
+      if(i%9<3){const[x,y]=T.at();put(i,x,y+.12,.12+(R()-.5)*.05,R()<.6?CREAM:GOLD,.3,.006+R()*.006);continue}
+      const a=R()*TAU,s=1-.24*R()*R(),v=(R()-.5)*PI,g=.17;const x=16*Math.sin(a)**3,y=13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a),k=.072*(s-.06+Math.cos(v)*.06);
+      put(i,x*k,(y+2)*k,Math.sin(v)*g,R()<.55?RED:R()<.75?ROSE:GOLD,.5,.007+R()*R()*.017)}}
+};
+let stage='gift',m=1,t0=0,dur=2600,oa=0,ob=0,yaw=0,pit=0,dist=6,drag=0,vy=0,fw=0,sh=0,al=0,alT=0,run=0,lv=0,paused=false;
+const ptr=[9,9,0];const FY=2.6;
+function form(n,ms=2600){
+  A.set(B);for(let i=0;i<N;i++)q[i*4]=q[i*4+1];oa=ob;shapes[n]();ob=S.op;stage=n;m=calm?1:0;t0=performance.now();dur=ms;
+  for(const[b,d]of[[bA,A],[bB,B],[bq,q]]){gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferSubData(gl.ARRAY_BUFFER,0,d)}
+}
+const lift=()=>stage=='gift'?0:.07;
+const fit=()=>Math.max(S.h/2*FY,S.w/2*FY/(W/H))+.35;
+function project([x,y,z],ya=yaw){let c=Math.cos(ya),s=Math.sin(ya);[x,z]=[x*c+z*s,-x*s+z*c];c=Math.cos(pit);s=Math.sin(pit);[y,z]=[y*c-z*s,y*s+z*c];const w=dist-z;return[(x*FY/(W/H)/w*.5+.5)*W,(.5-(y*FY/w+lift())*.5)*H,w,z]}
+/* Máy yếu: tự giảm độ nét rồi giảm số hạt cho tới khi mượt */
+let maxD=2,part=1,slow=0,fr=0;
+function tune(ms){if(ms>200)return;slow+=ms;if(++fr<45)return;const avg=slow/fr;slow=fr=0;if(avg<36)return;
+  if(maxD>1.3){maxD=maxD>1.6?1.5:1.25;size()}else if(part>.45)part=Math.max(.45,part*.75)}
+function size(){D=Math.min(devicePixelRatio||1,maxD);W=innerWidth;H=innerHeight;cv.width=W*D;cv.height=H*D;sky()}
+let last=0;
+function frame(now){
+  requestAnimationFrame(frame);if(gl.isContextLost())return;
+  if(last&&stage!='gift')tune(now-last);const dt=Math.min(.05,(now-last)/1000);last=now;const t=now/1000;
+  if(m<1)m=Math.min(1,Math.max(0,(now-t0)/dur));
+  if(S){const e=1-Math.exp(-dt*2.6);dist+=(fit()-dist)*e;pit+=(S.pit-pit)*e;
+    if(S.spin)yaw+=paused||calm?0:S.spin*dt;else{const h=Math.round((yaw-drag)/TAU)*TAU+drag;yaw+=(h+(calm?0:Math.sin(t*.9)*S.sway)-yaw)*(1-Math.exp(-dt*3.5))}
+    if(!down){yaw+=vy;vy*=Math.exp(-dt*3);drag*=Math.exp(-dt*1.2)}
+    fw+=((S.fw||0)-fw)*e;sh+=((stage=='tree'?1:0)-sh)*e}
+  al+=(alT-al)*(1-Math.exp(-dt*(alT?1.8:7)));ptr[2]*=Math.exp(-dt*1.6);
+  if(an){an.getByteTimeDomainData(ad);let s=0;for(const v of ad)s=Math.max(s,Math.abs(v-128));lv+=(Math.min(1,s/45)-lv)*.15}
+  const b=(t*1.15)%1,beat=S&&S.beat&&!calm?1+.055*(Math.exp(-((b-.12)**2)*160)+.65*Math.exp(-((b-.36)**2)*160)):1;
+  gl.viewport(0,0,cv.width,cv.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
+  const cam=p=>{gl.useProgram(p.p);const u=p.u;gl.uniform1f(u.yaw,yaw);gl.uniform1f(u.pit,pit);gl.uniform1f(u.dist,dist);gl.uniform1f(u.fy,FY);gl.uniform1f(u.asp,W/H);gl.uniform1f(u.lift,lift());if(u.px)gl.uniform1f(u.px,cv.height*FY*.5);if(u.t)gl.uniform1f(u.t,calm?9:t%2000);return u};
+  let u=cam(P2);gl.uniform1f(u.yaw,0);gl.uniform1f(u.pit,0);gl.uniform1f(u.fw,fw);attr(P2,bf,[['d',4,4,0]]);gl.drawArrays(gl.POINTS,0,SN+(fw>.02?FN:0));
+  if(stage!='gift'){
+    u=cam(P1);gl.uniform1f(u.m,m);gl.uniform1f(u.oa,oa);gl.uniform1f(u.ob,ob);gl.uniform1f(u.beat,beat);gl.uniform1f(u.lv,lv);gl.uniform1f(u.sh,sh);gl.uniform3fv(u.ptr,ptr);
+    attr(P1,bA,[['a',3,6,0],['ca',3,6,3]]);attr(P1,bB,[['b',3,6,0],['cb',3,6,3]]);attr(P1,bq,[['q',4,4,0]]);gl.uniform1f(u.px,cv.height*FY*.5/Math.sqrt(part));gl.drawArrays(gl.POINTS,0,N*part|0);
+  }
+  if(al>.01){texture();u=cam(P3);gl.uniform1f(u.al,al);gl.bindTexture(gl.TEXTURE_2D,tex[cur]);attr(P3,bv,[['v',2,2,0]]);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}
+  if(stage=='tree')hang();
+}
+
+/* ---------- Trời sao, trăng, đồi tuyết (vẽ một lần mỗi khi đổi kích thước) ---------- */
+function sky(){
+  const c=$('sky'),g=c.getContext('2d');c.width=W*D;c.height=H*D;g.setTransform(D,0,0,D,0,0);
+  let sd=7;const r=()=>(sd=(sd*16807)%2147483647)/2147483647,hy=H*.76,U=Math.max(W,H),gr=(x,y,q,a,b)=>{const k=g.createRadialGradient(x,y,0,x,y,q);k.addColorStop(0,a);k.addColorStop(1,b);g.fillStyle=k;g.fillRect(x-q,y-q,q*2,q*2)};
+  let l=g.createLinearGradient(0,0,0,hy);[[0,'#040919'],[.4,'#0a1a44'],[.75,'#17366f'],[1,'#3a639c']].forEach(s=>l.addColorStop(...s));g.fillStyle=l;g.fillRect(0,0,W,H);
+  // dải ngân hà chéo màn hình
+  const band=()=>{const u=r()*1.3-.15,v=(r()+r()+r()-1.5)*.17*U;return[u*W+v*.55,hy*(.95-u*.95)+v*.8]};
+  for(let i=0;i<70;i++){const[x,y]=band();gr(x,y,U*(.04+r()*.09),r()<.6?'rgba(120,150,235,.05)':'rgba(205,150,220,.045)','rgba(80,110,200,0)')}
+  const star=(x,y,s,a)=>{g.globalAlpha=a*Math.min(1,Math.max(0,(hy-y)/(H*.16)));g.fillStyle=r()<.7?'#fff':r()<.5?'#bfd6ff':'#ffe6c4';g.beginPath();g.arc(x,y,s,0,TAU);g.fill()};
+  const n=Math.min(1500,W*H/520);
+  for(let i=0;i<n;i++)star(r()*W,r()*hy,.3+r()*r()*1,.25+r()*.65);
+  for(let i=0;i<n*.9;i++)star(...band(),.25+r()*.6,.2+r()*.55);
+  for(let i=0;i<16;i++){const x=r()*W,y=r()*hy*.62,q=5+r()*8;g.globalAlpha=1;gr(x,y,q*1.6,'rgba(190,215,255,.45)','rgba(190,215,255,0)');g.strokeStyle='rgba(255,255,255,.55)';g.lineWidth=.7;g.beginPath();g.moveTo(x-q,y);g.lineTo(x+q,y);g.moveTo(x,y-q);g.lineTo(x,y+q);g.stroke();star(x,y,1.5,1)}
+  g.globalAlpha=1;
+  // trăng
+  const mr=Math.min(W,H)*.052,mx=W*(W<H?.16:.13),my=H*(W<H?.13:.2);gr(mx,my,mr*6,'rgba(200,220,255,.34)','rgba(150,185,255,0)');
+  g.save();g.beginPath();g.arc(mx,my,mr,0,TAU);g.fillStyle='#fdf6e3';g.fill();g.clip();g.fillStyle='#e3dcd0';for(const[a,b,s]of[[-.35,-.2,.24],[.25,.3,.3],[.35,-.4,.15],[-.2,.5,.14]]){g.beginPath();g.arc(mx+a*mr,my+b*mr,s*mr,0,TAU);g.fill()}g.restore();
+  // núi, rừng thông, đồi tuyết
+  const hill=(y,a,f,ph,c1,c2)=>{const Y=x=>y+Math.sin(x/U*f+ph)*a+Math.sin(x/U*f*2.3+ph*2)*a*.4;l=g.createLinearGradient(0,y-a,0,y+H*.18);l.addColorStop(0,c1);l.addColorStop(1,c2);g.fillStyle=l;g.beginPath();g.moveTo(0,H);for(let x=0;x<=W+8;x+=8)g.lineTo(x,Y(x));g.lineTo(W+8,H);g.fill();return Y};
+  const pine=(x,y,s,c)=>{g.fillStyle=c;for(let k=0;k<4;k++){const w=s*(.12+k*.07),t=y-s+k*s*.2;g.beginPath();g.moveTo(x,t);g.quadraticCurveTo(x+w*.4,t+s*.24,x+w,t+s*.34);g.quadraticCurveTo(x,t+s*.4,x-w,t+s*.34);g.quadraticCurveTo(x-w*.4,t+s*.24,x,t);g.fill()}};
+  const a=hill(hy,H*.03,7,1,'#6f93c4','#34588f');for(let x=-10;x<W+20;x+=9+r()*15)pine(x,a(x)+5,H*(.035+r()*.045),'#234577');
+  const b=hill(hy+H*.045,H*.022,6,3.4,'#7899cb','#2a4a80');for(let x=-10;x<W+20;x+=16+r()*44)if(Math.abs(x-W/2)>W*.2)pine(x,b(x)+6,H*(.07+r()*.08),'#12294f');
+  hill(hy+H*.1,H*.014,5,.6,'#6585ba','#12244d');
+}
+/* ---------- Xoay bằng tay ---------- */
+let down=false,lx=0,moved=0;const sc=$('scene');
+sc.addEventListener('pointerdown',e=>{down=true;moved=0;lx=e.clientX;vy=0});
+sc.addEventListener('click',e=>{if(moved>10&&e.detail){e.stopPropagation();e.preventDefault()}moved=0},true);   // vừa kéo xong thì không tính là chạm
+sc.addEventListener('pointermove',e=>{ptr[0]=e.clientX/W*2-1;ptr[1]=1-e.clientY/H*2;ptr[2]=stage=='photo'?.25:stage=='tree'?.12:.8;if(down){moved+=Math.abs(e.clientX-lx);const d=(e.clientX-lx)*.007;lx=e.clientX;yaw+=d;if(S&&!S.spin)drag+=d;else vy=d*.7}});
+for(const k of['pointerup','pointercancel'])addEventListener(k,()=>down=false);
+
+/* ---------- Quả châu, ngôi sao, lời nhắn ---------- */
+const BALL=[['#d3213f','#7d0a22'],['#f2a9b2','#b96873'],['#fff3e6','#d9b9b0']],seen=new Set(),n=LOI_NHAN.length;
+const items=LOI_NHAN.map((l,i)=>{
+  const b=document.createElement('button'),[a,z]=BALL[i%3];b.setAttribute('aria-label','Quả châu: '+l[0]);
+  b.innerHTML=`<svg viewBox="0 0 40 44"><circle cx="20" cy="26" r="23" fill="${a}" opacity=".22"/><rect x="15" y="5" width="10" height="6" rx="1.5" fill="#e8bd6a"/><circle cx="20" cy="26" r="16" fill="${a}"/><path d="M31 14.400A16 16 0 1 1 8.400 37 18 18 0 0 0 31 14.400" fill="${z}"/><ellipse cx="14" cy="20" rx="4.500" ry="3" fill="#fff" opacity=".8" transform="rotate(-38 14 20)"/></svg>`;
+  b.onclick=()=>{chime(i);buzz(20);$('nt').textContent=l[0];$('nx').textContent=l[1];$('note').showModal();paused=true;seen.add(i);if(seen.size==n)$('star').classList.add('ready')};
+  $('tree').append(b);const t=.27+.62*(n>1?i/(n-1):0),x=[-.35,.5,-.62,.12,.72,-.5][i%6];return{b,p:treeAt(t,Math.acos(x),1.06),i};   // x: lệch trái/phải trên mặt trước
+});
+const st=document.createElement('button');st.id='star';st.setAttribute('aria-label','Ngôi sao: mở lá thư');
+st.innerHTML='<svg viewBox="-34 -34 68 68"><path d="M0-32L9-11 31-9 14 6 19 29 0 17-19 29-14 6-31-9-9-11Z" fill="#fff0c4"/><path d="M0-32L9-11 31-9 0 0ZM14 6L19 29 0 17 0 0ZM-14 6L-31-9 0 0Z" fill="#ffc566"/></svg>';
+st.onclick=()=>{chime(7);paused=true;$('letter').showModal();$('letter').scrollTop=0};$('tree').append(st);
+function hang(){
+  for(const o of items){const[x,y,w,z]=project(o.p,calm?0:Math.sin(performance.now()/1400+o.i)*.07),k=Math.min(1.25,Math.max(.6,1+z*.4))*Math.min(1.15,Math.max(.62,H/760));o.b.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${k.toFixed(3)})`;o.b.style.zIndex=z>0?3:1;o.b.style.opacity=seen.has(o.i)?.6:1}
+  const[x,y]=project([0,TOP+.1,0]);st.style.transform=`translate(${x}px,${y}px)`;st.style.zIndex=4;
+}
+const say=s=>{$('say').textContent=s||$('say').textContent;$('say').classList.toggle('on',!!s)};
+$('note').addEventListener('close',()=>{paused=false;say(seen.size==n?'Giờ chạm vào ngôi sao nhé':`Còn ${n-seen.size} quả châu nữa`)});
+$('letter').addEventListener('close',()=>{paused=false;finale()});
+$('nc').onclick=()=>$('note').close();$('lc').onclick=()=>$('letter').close();
+for(const d of[$('note'),$('letter')])d.addEventListener('click',e=>{if(e.target==d)d.close()});
+
+/* ---------- Nhạc: "Silent Night" (Franz Gruber, 1818) kiểu hộp nhạc ---------- */
+const SONG='G4 1.5,A4 .5,G4 1,E4 3,G4 1.5,A4 .5,G4 1,E4 3,D5 2,D5 1,B4 3,C5 2,C5 1,G4 3,A4 2,A4 1,C5 1.5,B4 .5,A4 1,G4 1.5,A4 .5,G4 1,E4 3,A4 2,A4 1,C5 1.5,B4 .5,A4 1,G4 1.5,A4 .5,G4 1,E4 3,D5 2,D5 1,F5 1.5,D5 .5,B4 1,C5 3,E5 3,C5 1,G4 1,E4 1,G4 1.5,F4 .5,D4 1,C4 6'.split(',').map(s=>s.split(' '));
+const BASS='C C C C G G C C F F C C F F C C G G C C C G C C'.split(' '),CH={C:[130.8,164.8,196],F:[174.6,220,261.6],G:[196,246.9,293.7]};
+const hz=n=>440*2**(({C:-9,D:-7,E:-5,F:-4,G:-2,A:0,B:2}[n[0]]+(n[1]-4)*12)/12);
+let ac,out,an,ad,muted=false,loop;
+function ping(f,t,v,l,w='triangle'){const o=ac.createOscillator(),e=ac.createGain();o.type=w;o.frequency.value=f;e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(v,t+.01);e.gain.exponentialRampToValueAtTime(.0004,t+l);o.connect(e).connect(out);o.start(t);o.stop(t+l)}
+function play(){const b=.56,s=ac.currentTime+.3;let t=s;for(const[k,d]of SONG){ping(hz(k)*2,t,.15,2.4);ping(hz(k)*4,t,.035,1.2,'sine');t+=d*b}
+  BASS.forEach((c,i)=>CH[c].forEach((f,j)=>ping(f,s+(i*3+j)*b,.09,1.8)));loop=setTimeout(play,(t-s+1.5)*1000)}
+const chime=i=>{if(ac)[0,4,7,12].forEach((s,j)=>ping(784*2**((s+[0,2,4,5,7,9,11,12][i%8])/12),ac.currentTime+j*.07,.1,1.8,'sine'))};
+function music(){if(ac)return;try{if(navigator.audioSession)navigator.audioSession.type='playback';ac=new(window.AudioContext||webkitAudioContext)();out=ac.createGain();out.gain.value=.7;
+  const len=ac.sampleRate*2.6|0,ir=ac.createBuffer(2,len,ac.sampleRate);for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<len;i++)d[i]=(R()*2-1)*(1-i/len)**3}
+  const rv=ac.createConvolver(),wet=ac.createGain();rv.buffer=ir;wet.gain.value=.45;an=ac.createAnalyser();an.fftSize=256;ad=new Uint8Array(256);
+  out.connect(an);out.connect(rv);rv.connect(wet).connect(an);an.connect(ac.destination);ac.resume();play();$('sound').hidden=false}catch(e){}}
+$('sound').onclick=()=>{muted=!muted;out.gain.value=muted?0:.7;$('sound').textContent=muted?'Bật nhạc':'Tắt nhạc'};
+const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};   // rung nhẹ (Android)
+let lock;const awake=async()=>{try{lock=await navigator.wakeLock.request('screen')}catch(e){}};   // giữ màn hình sáng
+addEventListener('pointerup',()=>{if(ac&&ac.state!='running'&&!document.hidden)ac.resume()});   // iPhone hay ngắt tiếng khi có cuộc gọi
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&lock)awake();if(ac)document.hidden?ac.suspend():ac.resume()});
+
+/* ---------- Trình tự ---------- */
+const flash=()=>{const f=$('flash');f.classList.remove('on');void f.offsetWidth;f.classList.add('on')};
+const treeOff=()=>{$('tree').classList.remove('on');$('tree').inert=true};
+async function start(){
+  unend();
+  const me=++run,at=async ms=>{await wait(ms);if(me!=run)throw 0};
+  $('again').hidden=$('back').hidden=true;treeOff();say('');alT=0;
+  try{
+    form('galaxy',2400);flash();await at(1500);say(CAU_DAN[0]);await at(3600);say('');await at(500);
+    form('name',3000);await at(1800);say(CAU_DAN[1]);await at(4200);say('');await at(400);
+    cur=0;form('photo',3200);await at(2300);say(CAU_DAN[2]);await at(700);alT=1;await at(5600);say('');alT=0;await at(350);
+    showTree();
+  }catch(e){if(e)throw e}
+}
+async function showTree(){unend();const me=++run;$('back').hidden=true;alT=0;form('tree',3200);flash();await wait(calm?0:2600);if(me!=run)return;$('tree').classList.add('on');$('tree').inert=false;$('again').hidden=false;say(CAU_DAN[3])}
+let ending=false;
+function restart(){
+  run++;const i=$('intro');flash();unend();treeOff();say('');alT=al=0;stage='gift';S=null;fw=sh=yaw=pit=vy=drag=ob=0;B.fill(0);for(let k=0;k<N;k++)q[k*4+1]=.004;
+  seen.clear();$('star').classList.remove('ready');$('back').hidden=$('again').hidden=true;i.hidden=false;i.classList.remove('open','go','off');i.inert=false;
+}
+/* Những câu "Anh Yêu Em" nhỏ hiện nối nhau, chỉ hiện ở chỗ còn trống */
+let lovT;
+function love(){
+  const s=document.createElement('span'),rise=H*.08,g=10;
+  s.textContent=LOI_YEU;s.style.cssText=`font-size:${(W<620?17+R()*9:22+R()*16).toFixed(0)}px;color:${pick(['#ffb3c4','#ffe3a6','#ffffff','#ff9fb4','#cfe0ff'])};--o:${(.6+R()*.4).toFixed(2)}`;
+  $('loves').append(s);const w=s.offsetWidth,q=s.offsetHeight;
+  // vùng câu lớn ở giữa và các câu nhỏ đang hiện
+  const k=FY/dist/2*H,cw=(S.w-.15)*k,ch=(S.h-.95)*k,cy=(.5-lift()/2)*H,busy=[[W/2-cw/2,cy-ch/2,W/2+cw/2,cy+ch/2],[W-300,0,W,64]];
+  for(const o of $('loves').children)if(o!=s)busy.push(o.box);
+  for(let i=0;i<40;i++){const x=8+R()*(W-w-16),y=H*.1+R()*H*.68,box=[x-g,y-rise-g,x+w+g,y+q+g];
+    if(busy.every(v=>box[2]<v[0]||box[0]>v[2]||box[3]<v[1]||box[1]>v[3])){s.box=box;s.style.left=x+'px';s.style.top=y+'px';s.onanimationend=()=>s.remove();return}}
+  s.remove();
+}
+const loves=()=>{clearInterval(lovT);if(!calm)lovT=setInterval(()=>{if(!document.hidden)love()},300)};
+const unend=()=>{ending=false;clearInterval(lovT);$('loves').textContent='';$('hint').classList.remove('on')};
+sc.addEventListener('click',e=>{if(ending&&!e.target.closest('button'))restart()});
+async function finale(){
+  const me=++run,at=async ms=>{await wait(ms);if(me!=run)throw 0};
+  treeOff();say('');alT=0;$('back').hidden=$('again').hidden=false;
+  try{
+    form('heart',2800);flash();buzz([60,120,40,500,60,120,40]);await at(2300);say(CAU_DAN[4]);await at(6500);say('');await at(500);
+    cur=1;form('photo',3200);await at(2300);say(CAU_DAN[5]);await at(700);alT=1;await at(5600);say('');alT=0;await at(350);
+    form('love',3400);flash();await at(2600);say(CAU_DAN[6]);
+    // câu chốt ở lại mãi, chạm vào màn hình thì về hộp quà
+    ending=true;loves();await at(6000);$('hint').classList.add('on');
+  }catch(e){if(e)throw e}
+}
+$('gift').onclick=async()=>{const i=$('intro');if(i.inert)return;i.inert=true;music();awake();buzz([30,60,30,60,60]);i.classList.add('open');
+  await Promise.all([wait(700),Promise.race([ready(),wait(3000)])]);
+  i.classList.add('go');await wait(550);i.classList.add('off');start()};
+$('again').onclick=start;$('back').onclick=showTree;
+if(gl){
+  size();init();requestAnimationFrame(frame);
+  let rs;addEventListener('resize',()=>{clearTimeout(rs);rs=setTimeout(()=>{if(innerWidth==W&&innerHeight==H)return;const w=W/H<.85;size();$('loves').textContent='';if((stage=='name'||stage=='love')&&w!=(W/H<.85))form(stage,900)},120)});
+  cv.addEventListener('webglcontextlost',e=>e.preventDefault());cv.addEventListener('webglcontextrestored',init);
+  /* Xem nhanh từng cảnh: thêm #galaxy #name #photo #tree #heart vào cuối địa chỉ */
+  const go=location.hash.slice(1);
+  if(shapes[go])addEventListener('load',async()=>{await ready();$('intro').hidden=true;go=='tree'?showTree():go=='heart'?finale():form(go)});
+}else $('gift').onclick=()=>$('letter').showModal();   // máy không có WebGL: mở thẳng lá thư
+}
+</script>
+</body>
+</html>
